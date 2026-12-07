@@ -1,18 +1,18 @@
 {
 	"schemaVersion": 1,
-	"id": "rocketlink",
+	"id": "itemshadows",
 	"version": "${version}",
-	"name": "Rocket Link",
+	"name": "ItemShadows",
 	"description": "Linkea slots de tu inventario (mano secundaria o barra rápida) con cofres de la base: lo que la tolva mete en el cofre aparece en tu slot.",
 	"authors": ["Sebastián"],
 	"license": "CC0-1.0",
 	"environment": "*",
 	"entrypoints": {
-		"main": ["rocketlink.RocketLink"],
-		"client": ["rocketlink.client.RocketLinkClient"],
-		"modmenu": ["rocketlink.client.ModMenuIntegration"]
+		"main": ["itemshadows.ItemShadows"],
+		"client": ["itemshadows.client.ItemShadowsClient"],
+		"modmenu": ["itemshadows.client.ModMenuIntegration"]
 	},
-	"mixins": ["rocketlink.mixins.json"],
+	"mixins": ["itemshadows.mixins.json"],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.3",
@@ -21,5 +21,8 @@
 	},
 	"suggests": {
 		"modmenu": "*"
+	},
+	"breaks": {
+		"rocketlink": "*"
 	}
 }

@@ -1,4 +1,4 @@
-package rocketlink;
+package itemshadows;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -17,10 +17,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** config/rocketlink.json — lista de ítems que se pueden linkear. */
-public final class RocketLinkConfig {
+/** config/itemshadows.json — lista de ítems que se pueden linkear. */
+public final class ItemShadowsConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("rocketlink.json");
+	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("itemshadows.json");
 
 	/** Orden de inserción, para mostrarla igual que en el archivo. */
 	private static Set<Identifier> whitelist = new LinkedHashSet<>(List.of(Identifier.withDefaultNamespace("firework_rocket")));
@@ -30,7 +30,7 @@ public final class RocketLinkConfig {
 		List<String> whitelist = new ArrayList<>(List.of("minecraft:firework_rocket"));
 	}
 
-	private RocketLinkConfig() {}
+	private ItemShadowsConfig() {}
 
 	public static synchronized void load() {
 		Data data = new Data();
@@ -42,18 +42,18 @@ public final class RocketLinkConfig {
 				}
 			}
 		} catch (IOException | RuntimeException e) {
-			RocketLink.LOGGER.warn("No pude leer {}; uso la lista por defecto", FILE, e);
+			ItemShadows.LOGGER.warn("No pude leer {}; uso la lista por defecto", FILE, e);
 		}
 
 		Set<Identifier> ids = new LinkedHashSet<>();
 		for (String s : data.whitelist) {
 			Identifier id = Identifier.tryParse(s);
 			if (id != null) ids.add(id);
-			else RocketLink.LOGGER.warn("Ítem inválido en la lista: {}", s);
+			else ItemShadows.LOGGER.warn("Ítem inválido en la lista: {}", s);
 		}
 		whitelist = ids;
 		if (!Files.exists(FILE)) save();
-		RocketLink.LOGGER.info("Ítems permitidos: {}", whitelist);
+		ItemShadows.LOGGER.info("Ítems permitidos: {}", whitelist);
 	}
 
 	private static synchronized void save() {
@@ -66,7 +66,7 @@ public final class RocketLinkConfig {
 				GSON.toJson(data, w);
 			}
 		} catch (IOException e) {
-			RocketLink.LOGGER.warn("No pude guardar {}", FILE, e);
+			ItemShadows.LOGGER.warn("No pude guardar {}", FILE, e);
 		}
 	}
 

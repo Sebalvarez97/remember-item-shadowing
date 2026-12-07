@@ -1,4 +1,4 @@
-package rocketlink;
+package itemshadows;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -17,9 +17,9 @@ import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
-import rocketlink.LinkData.Link;
-import rocketlink.LinkData.Tombstone;
-import rocketlink.mixin.CompoundContainerAccessor;
+import itemshadows.LinkData.Link;
+import itemshadows.LinkData.Tombstone;
+import itemshadows.mixin.CompoundContainerAccessor;
 
 import java.util.Iterator;
 
@@ -94,7 +94,7 @@ public final class LinkManager {
 	}
 
 	private static void msg(ServerPlayer p, String text) {
-		if (p != null) p.sendSystemMessage(Component.literal("[RocketLink] " + text));
+		if (p != null) p.sendSystemMessage(Component.literal("[ItemShadows] " + text));
 	}
 
 	private static ServerPlayer online(MinecraftServer server, Link link) {
@@ -174,11 +174,11 @@ public final class LinkManager {
 
 		ItemStack o = playerItem(p, invIndex);
 		ItemStack c = chest.getItem(CHEST_SLOT);
-		if (!o.isEmpty() && !RocketLinkConfig.isAllowed(o)) {
+		if (!o.isEmpty() && !ItemShadowsConfig.isAllowed(o)) {
 			msg(p, LinkSlot.displayName(invIndex) + " tiene " + describe(o) + ", que no está en la lista de ítems permitidos.");
 			return false;
 		}
-		if (!c.isEmpty() && !RocketLinkConfig.isAllowed(c)) {
+		if (!c.isEmpty() && !ItemShadowsConfig.isAllowed(c)) {
 			msg(p, "El primer slot del cofre tiene " + describe(c) + ", que no está en la lista de ítems permitidos.");
 			return false;
 		}
@@ -247,7 +247,7 @@ public final class LinkManager {
 			return link(p, level, link.pos, invIndex); // cofre a mano: igual que linkear de cero
 		}
 		ItemStack o = playerItem(p, invIndex);
-		if (!o.isEmpty() && !RocketLinkConfig.isAllowed(o)) {
+		if (!o.isEmpty() && !ItemShadowsConfig.isAllowed(o)) {
 			msg(p, name(link) + " tiene " + describe(o) + ", que no está en la lista de ítems permitidos.");
 			return false;
 		}
@@ -359,7 +359,7 @@ public final class LinkManager {
 		int shadow = c.isEmpty() ? 0 : Math.min(c.getCount(), link.snapshot);
 		int extra = c.isEmpty() ? 0 : c.getCount() - shadow; // ítems reales que entraron mientras tanto
 
-		boolean allowed = o.isEmpty() ? (extra == 0 || RocketLinkConfig.isAllowed(c)) : RocketLinkConfig.isAllowed(o);
+		boolean allowed = o.isEmpty() ? (extra == 0 || ItemShadowsConfig.isAllowed(c)) : ItemShadowsConfig.isAllowed(o);
 		if (!allowed) {
 			if (shadow > 0) {
 				c.shrink(shadow);
@@ -391,7 +391,7 @@ public final class LinkManager {
 		if (!leftover.isEmpty()) stash(p, chest, link.slot, leftover);
 		activate(link, shared, be);
 		data.setDirty();
-		RocketLink.LOGGER.debug("{} de {} re-vinculada: {}", name(link), p.getName().getString(), describe(shared));
+		ItemShadows.LOGGER.debug("{} de {} re-vinculada: {}", name(link), p.getName().getString(), describe(shared));
 	}
 
 	// ------------------------------------------------------------------ tick
@@ -442,7 +442,7 @@ public final class LinkManager {
 		if (o != s) {
 			if (o.isEmpty() && s.isEmpty()) {
 				// sigue vacío
-			} else if (s.isEmpty() && c == s && RocketLinkConfig.isAllowed(o) && !referencedByPlayer(p, o, link.invIndex)) {
+			} else if (s.isEmpty() && c == s && ItemShadowsConfig.isAllowed(o) && !referencedByPlayer(p, o, link.invIndex)) {
 				// El slot estaba vacío y entraron ítems (los juntaste del piso, shift+clic...): el cofre los adopta.
 				chest.setItem(link.slot, o);
 				link.shared = o;
@@ -460,7 +460,7 @@ public final class LinkManager {
 			if (s.isEmpty()) {
 				if (c.isEmpty()) {
 					// nada que hacer
-				} else if (RocketLinkConfig.isAllowed(c) && !referencedByPlayer(p, c, -1)) {
+				} else if (ItemShadowsConfig.isAllowed(c) && !referencedByPlayer(p, c, -1)) {
 					// La tolva llenó el slot vacío con un stack nuevo: el jugador lo adopta.
 					link.shared = c;
 					setPlayerItem(p, link.invIndex, c);
@@ -500,7 +500,7 @@ public final class LinkManager {
 		} else if (o != link.shared) {
 			if (o.isEmpty() && link.shared.isEmpty()) {
 				link.shared = o;
-			} else if (link.shared.isEmpty() && RocketLinkConfig.isAllowed(o) && !referencedByPlayer(p, o, link.invIndex)) {
+			} else if (link.shared.isEmpty() && ItemShadowsConfig.isAllowed(o) && !referencedByPlayer(p, o, link.invIndex)) {
 				link.shared = o; // entraron ítems al slot vacío: se suman al re-vincular
 			} else {
 				disable(server, link, "Cambiaste " + name(link).toLowerCase() + ". Link desactivado sin duplicar.");
@@ -553,7 +553,7 @@ public final class LinkManager {
 		Container chest = eligible(be);
 		if (chest == null) return;
 		ItemStack c = chest.getItem(t.slot());
-		if (c.isEmpty() || !RocketLinkConfig.isAllowed(c)) return;
+		if (c.isEmpty() || !ItemShadowsConfig.isAllowed(c)) return;
 		c.shrink(Math.min(c.getCount(), t.snapshot()));
 		if (c.isEmpty()) chest.setItem(t.slot(), ItemStack.EMPTY);
 		be.setChanged();
@@ -594,7 +594,7 @@ public final class LinkManager {
 				disable(server, link, null);
 			}
 		}
-		if (back > 0) msg(p, "Moriste: los ítems linkeados volvieron a sus cofres. Links desactivados (activalos de nuevo con K o /rocketlink on).");
+		if (back > 0) msg(p, "Moriste: los ítems linkeados volvieron a sus cofres. Links desactivados (activalos de nuevo con K o /itemshadows on).");
 	}
 
 	/** Antes de que un cofre suelte su contenido al romperse. */
@@ -640,9 +640,9 @@ public final class LinkManager {
 	private static boolean isLinkedChestSlot(Link link, Container container, int index) {
 		if (container instanceof CompoundContainer cc) {
 			CompoundContainerAccessor acc = (CompoundContainerAccessor) cc;
-			Container first = acc.rocketlink$getContainer1();
+			Container first = acc.itemshadows$getContainer1();
 			if (index < first.getContainerSize()) return isLinkedChestSlot(link, first, index);
-			return isLinkedChestSlot(link, acc.rocketlink$getContainer2(), index - first.getContainerSize());
+			return isLinkedChestSlot(link, acc.itemshadows$getContainer2(), index - first.getContainerSize());
 		}
 		return container == link.boundBe && index == link.slot;
 	}

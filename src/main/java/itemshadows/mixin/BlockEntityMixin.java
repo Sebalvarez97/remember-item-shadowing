@@ -1,4 +1,4 @@
-package rocketlink.mixin;
+package itemshadows.mixin;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -7,13 +7,13 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import rocketlink.LinkManager;
+import itemshadows.LinkManager;
 
 /** Antes de que un cofre suelte su contenido al romperse, saca de él el stack compartido. */
 @Mixin(BlockEntity.class)
 public abstract class BlockEntityMixin {
 	@Inject(method = "preRemoveSideEffects", at = @At("HEAD"))
-	private void rocketlink$beforeDrop(BlockPos pos, BlockState state, CallbackInfo ci) {
+	private void itemshadows$beforeDrop(BlockPos pos, BlockState state, CallbackInfo ci) {
 		LinkManager.onBlockEntityRemoved((BlockEntity) (Object) this);
 	}
 }

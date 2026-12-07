@@ -1,13 +1,13 @@
 {
 	"schemaVersion": 1,
-	"id": "rocketlink-test",
+	"id": "itemshadows-test",
 	"version": "1.0.0",
-	"name": "Rocket Link (tests)",
+	"name": "ItemShadows (tests)",
 	"environment": "client",
 	"entrypoints": {
-		"fabric-client-gametest": ["rocketlink.test.RocketLinkClientTest"]
+		"fabric-client-gametest": ["itemshadows.test.ItemShadowsClientTest"]
 	},
 	"depends": {
-		"rocketlink": "*"
+		"itemshadows": "*"
 	}
 }

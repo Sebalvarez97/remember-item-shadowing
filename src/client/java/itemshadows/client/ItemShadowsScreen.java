@@ -1,4 +1,4 @@
-package rocketlink.client;
+package itemshadows.client;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -9,24 +9,24 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import rocketlink.LinkManager;
-import rocketlink.LinkSlot;
-import rocketlink.RocketLinkNet;
-import rocketlink.RocketLinkNet.LinkView;
+import itemshadows.LinkManager;
+import itemshadows.LinkSlot;
+import itemshadows.ItemShadowsNet;
+import itemshadows.ItemShadowsNet.LinkView;
 
 import java.util.List;
 
 /**
- * Menú de Rocket Link (tecla K o Mod Menu). Dos pestañas:
+ * Menú de ItemShadows (tecla K o Mod Menu). Dos pestañas:
  * <ul>
  *   <li><b>Links</b>: una fila por slot (mano secundaria, barra 1–9) para linkear, activar,
  *   desactivar o borrar.</li>
  *   <li><b>Ítems permitidos</b>: la lista, con "agregar el de la mano".</li>
  * </ul>
- * Las acciones se mandan como comandos {@code /rocketlink ...}; el estado lo manda el servidor.
+ * Las acciones se mandan como comandos {@code /itemshadows ...}; el estado lo manda el servidor.
  * El tamaño de las filas se adapta a la altura de la ventana para que siempre entren las 10.
  */
-public class RocketLinkScreen extends Screen {
+public class ItemShadowsScreen extends Screen {
 	private enum Tab { LINKS, ITEMS }
 
 	private static final int PANEL_W = 360;
@@ -42,7 +42,7 @@ public class RocketLinkScreen extends Screen {
 	private static int itemsPage = 0;
 
 	private final Screen parent;
-	private RocketLinkNet.State state;
+	private ItemShadowsNet.State state;
 	private String structure = "";
 	private int ticks;
 
@@ -52,10 +52,10 @@ public class RocketLinkScreen extends Screen {
 	private int itemsTop;
 	private int itemsPerPage = 8;
 
-	public RocketLinkScreen(Screen parent) {
-		super(Component.literal("Rocket Link"));
+	public ItemShadowsScreen(Screen parent) {
+		super(Component.literal("ItemShadows"));
 		this.parent = parent;
-		this.state = RocketLinkClient.lastState;
+		this.state = ItemShadowsClient.lastState;
 	}
 
 	// ------------------------------------------------------------------ armado
@@ -72,7 +72,7 @@ public class RocketLinkScreen extends Screen {
 		itemsTop = TOP + btnH + 6;
 		itemsPerPage = Math.max(1, (height - itemsTop - 2) / row);
 
-		if (state == null) RocketLinkClient.requestState();
+		if (state == null) ItemShadowsClient.requestState();
 		structure = structureOf(state);
 
 		addRenderableWidget(tabButton("Links", Tab.LINKS, left + 76, 60));
@@ -101,7 +101,7 @@ public class RocketLinkScreen extends Screen {
 			String arg = LinkSlot.argName(idx);
 			LinkView v = view(idx);
 			if (v == null) {
-				Button b = Button.builder(Component.literal("Linkear al cofre que miro"), btn -> command("rocketlink link " + arg))
+				Button b = Button.builder(Component.literal("Linkear al cofre que miro"), btn -> command("itemshadows link " + arg))
 						.bounds(left + 214, y, 146, btnH).build();
 				b.active = looking;
 				if (!looking) b.setTooltip(Tooltip.create(Component.literal(
@@ -110,12 +110,12 @@ public class RocketLinkScreen extends Screen {
 			} else {
 				boolean enabled = !v.state().equals("DESACTIVADO");
 				Button toggle = Button.builder(Component.literal(enabled ? "Desactivar" : "Activar"),
-						btn -> command("rocketlink " + (enabled ? "off " : "on ") + arg)).bounds(left + 214, y, 80, btnH).build();
+						btn -> command("itemshadows " + (enabled ? "off " : "on ") + arg)).bounds(left + 214, y, 80, btnH).build();
 				toggle.setTooltip(Tooltip.create(Component.literal(enabled
 						? "Corta el link. Los ítems quedan con vos y el cofre queda recordado."
 						: "Vuelve a linkear con el mismo cofre (aunque estés lejos).")));
 				addRenderableWidget(toggle);
-				Button forget = Button.builder(Component.literal("Borrar"), btn -> command("rocketlink borrar " + arg))
+				Button forget = Button.builder(Component.literal("Borrar"), btn -> command("itemshadows borrar " + arg))
 						.bounds(left + 298, y, 62, btnH).build();
 				forget.setTooltip(Tooltip.create(Component.literal("Corta el link y olvida el cofre. Los ítems quedan con vos.")));
 				addRenderableWidget(forget);
@@ -132,7 +132,7 @@ public class RocketLinkScreen extends Screen {
 		ItemStack hand = minecraft.player.getMainHandItem();
 		boolean listed = items.stream().anyMatch(s -> s.getItem() == hand.getItem());
 		String label = hand.isEmpty() ? "Agregar el ítem de la mano principal" : "Agregar " + hand.getHoverName().getString();
-		Button add = Button.builder(Component.literal(label), b -> command("rocketlink items addhand"))
+		Button add = Button.builder(Component.literal(label), b -> command("itemshadows items addhand"))
 				.bounds(left, TOP, PANEL_W - 48, btnH).build();
 		add.active = !hand.isEmpty() && hand.getMaxStackSize() > 1 && !listed;
 		if (hand.isEmpty()) add.setTooltip(Tooltip.create(Component.literal("Cerrá el menú, agarrá el ítem en la mano principal y volvé a abrirlo.")));
@@ -154,7 +154,7 @@ public class RocketLinkScreen extends Screen {
 		for (int i = from; i < Math.min(items.size(), from + itemsPerPage); i++) {
 			String id = BuiltInRegistries.ITEM.getKey(items.get(i).getItem()).toString();
 			int y = itemsTop + (i - from) * row;
-			addRenderableWidget(Button.builder(Component.literal("Quitar"), b -> command("rocketlink items remove " + id))
+			addRenderableWidget(Button.builder(Component.literal("Quitar"), b -> command("itemshadows items remove " + id))
 					.bounds(left + PANEL_W - 62, y, 62, btnH).build());
 		}
 	}
@@ -219,16 +219,16 @@ public class RocketLinkScreen extends Screen {
 
 	@Override
 	public void tick() {
-		if (++ticks % 10 == 0) RocketLinkClient.requestState();
+		if (++ticks % 10 == 0) ItemShadowsClient.requestState();
 	}
 
-	void onState(RocketLinkNet.State s) {
+	void onState(ItemShadowsNet.State s) {
 		state = s;
 		// Solo se rearman los botones si cambió algo que los afecta; las cantidades se dibujan solas.
 		if (!structureOf(s).equals(structure)) rebuildWidgets();
 	}
 
-	private static String structureOf(RocketLinkNet.State s) {
+	private static String structureOf(ItemShadowsNet.State s) {
 		if (s == null) return "";
 		StringBuilder sb = new StringBuilder();
 		for (LinkView v : s.links()) sb.append(v.invIndex()).append(v.state()).append(';');

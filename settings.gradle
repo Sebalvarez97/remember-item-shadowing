@@ -10,4 +10,4 @@ pluginManagement {
 }
 
 // Should match your modid
-rootProject.name = 'rocket-link'
+rootProject.name = 'item-shadows'

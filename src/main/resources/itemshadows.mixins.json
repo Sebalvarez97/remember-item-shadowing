@@ -1,6 +1,6 @@
 {
 	"required": true,
-	"package": "rocketlink.mixin",
+	"package": "itemshadows.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"AbstractContainerMenuMixin",

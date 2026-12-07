@@ -1,4 +1,4 @@
-package rocketlink;
+package itemshadows;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -22,7 +22,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 
 /**
- * Registro persistente de links (data/rocketlink_links.dat del mundo).
+ * Registro persistente de links (data/itemshadows_links.dat del mundo).
  *
  * <p>En disco solo se guarda la parte durable: jugador, slot del jugador, cofre
  * (dimensión + pos + slot), si está habilitado, y {@code snapshot}: cuántos ítems del slot del
@@ -103,7 +103,7 @@ public final class LinkData extends SavedData {
 	).apply(i, LinkData::new));
 
 	public static final SavedDataType<LinkData> TYPE = new SavedDataType<>(
-			Identifier.fromNamespaceAndPath(RocketLink.MOD_ID, "links"), LinkData::new, CODEC, null);
+			Identifier.fromNamespaceAndPath(ItemShadows.MOD_ID, "links"), LinkData::new, CODEC, null);
 
 	/** jugador → (slot del jugador → link). Un link por slot. */
 	private final Map<UUID, Map<Integer, Link>> links = new LinkedHashMap<>();

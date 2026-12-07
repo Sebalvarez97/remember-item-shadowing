@@ -1,10 +1,11 @@
-package rocketlink;
+package itemshadows;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
@@ -31,14 +32,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import rocketlink.LinkData.Link;
+import itemshadows.LinkData.Link;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class RocketLink implements ModInitializer {
-	public static final String MOD_ID = "rocketlink";
+public class ItemShadows implements ModInitializer {
+	public static final String MOD_ID = "itemshadows";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	private static final SuggestionProvider<CommandSourceStack> SLOTS =
@@ -49,12 +50,15 @@ public class RocketLink implements ModInitializer {
 		return SharedSuggestionProvider.suggest(names, b);
 	};
 	private static final SuggestionProvider<CommandSourceStack> ALLOWED_ITEMS =
-			(ctx, b) -> SharedSuggestionProvider.suggest(RocketLinkConfig.list().stream().map(Identifier::toString), b);
+			(ctx, b) -> SharedSuggestionProvider.suggest(ItemShadowsConfig.list().stream().map(Identifier::toString), b);
 
 	@Override
 	public void onInitialize() {
-		RocketLinkConfig.load();
-		RocketLinkNet.register();
+		Migration.config();
+		ItemShadowsConfig.load();
+		ItemShadowsNet.register();
+
+		ServerLifecycleEvents.SERVER_STARTING.register(Migration::world);
 
 		ServerTickEvents.END_SERVER_TICK.register(LinkManager::tick);
 		ServerChunkEvents.CHUNK_UNLOAD.register(LinkManager::onChunkUnload);
@@ -65,7 +69,7 @@ public class RocketLink implements ModInitializer {
 		// Shift + clic derecho a un cofre con la mano principal vacía y un ítem permitido en la secundaria → linkear la mano secundaria.
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty()
-					|| !RocketLinkConfig.isAllowed(player.getOffhandItem())
+					|| !ItemShadowsConfig.isAllowed(player.getOffhandItem())
 					|| LinkManager.eligible(level.getBlockEntity(hit.getBlockPos())) == null) {
 				return InteractionResult.PASS;
 			}
@@ -77,7 +81,7 @@ public class RocketLink implements ModInitializer {
 	}
 
 	private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildCtx) {
-		dispatcher.register(Commands.literal("rocketlink")
+		LiteralCommandNode<CommandSourceStack> main = dispatcher.register(Commands.literal("itemshadows")
 				.executes(ctx -> cmdLink(ctx, LinkSlot.OFFHAND))
 				.then(Commands.literal("link")
 						.then(Commands.argument("slot", StringArgumentType.word()).suggests(SLOTS)
@@ -92,9 +96,9 @@ public class RocketLink implements ModInitializer {
 				.then(Commands.literal("borrar")
 						.then(Commands.argument("slot", StringArgumentType.word()).suggests(SLOTS)
 								.executes(ctx -> cmdForget(ctx, slotArg(ctx)))))
-				.then(Commands.literal("status").executes(RocketLink::cmdStatus))
+				.then(Commands.literal("status").executes(ItemShadows::cmdStatus))
 				.then(Commands.literal("items")
-						.executes(RocketLink::cmdItemsList)
+						.executes(ItemShadows::cmdItemsList)
 						.then(Commands.literal("add")
 								.then(Commands.argument("item", ItemArgument.item(buildCtx))
 										.executes(ctx -> cmdItemsAdd(ctx, ItemArgument.getItem(ctx, "item").item().value().getDefaultInstance()))))
@@ -104,10 +108,15 @@ public class RocketLink implements ModInitializer {
 								.then(Commands.argument("item", IdentifierArgument.id()).suggests(ALLOWED_ITEMS)
 										.executes(ctx -> cmdItemsRemove(ctx, IdentifierArgument.getId(ctx, "item"))))))
 				.then(Commands.literal("reload").executes(ctx -> {
-					RocketLinkConfig.load();
-					ctx.getSource().sendSuccess(() -> Component.literal("[RocketLink] Config recargada."), false);
+					ItemShadowsConfig.load();
+					ctx.getSource().sendSuccess(() -> Component.literal("[ItemShadows] Config recargada."), false);
 					return 1;
 				})));
+
+		// Nombre viejo (Rocket Link), para que sigan andando los comandos que ya te sabés.
+		dispatcher.register(Commands.literal("rocketlink")
+				.executes(ctx -> cmdLink(ctx, LinkSlot.OFFHAND))
+				.redirect(main));
 	}
 
 	private static int slotArg(CommandContext<CommandSourceStack> ctx) {
@@ -115,15 +124,15 @@ public class RocketLink implements ModInitializer {
 	}
 
 	private static void fail(CommandContext<CommandSourceStack> ctx, String text) {
-		ctx.getSource().sendFailure(Component.literal("[RocketLink] " + text));
+		ctx.getSource().sendFailure(Component.literal("[ItemShadows] " + text));
 	}
 
 	private static void ok(CommandContext<CommandSourceStack> ctx, String text) {
-		ctx.getSource().sendSuccess(() -> Component.literal("[RocketLink] " + text), false);
+		ctx.getSource().sendSuccess(() -> Component.literal("[ItemShadows] " + text), false);
 	}
 
 	private static int done(ServerPlayer p, boolean success) {
-		RocketLinkNet.sendState(p);
+		ItemShadowsNet.sendState(p);
 		return success ? 1 : 0;
 	}
 
@@ -177,7 +186,7 @@ public class RocketLink implements ModInitializer {
 			return done(p, false);
 		}
 		ok(ctx, (n == 1 ? "Link desactivado" : n + " links desactivados")
-				+ ". Los ítems quedan con vos; el cofre queda recordado (/rocketlink on <slot>).");
+				+ ". Los ítems quedan con vos; el cofre queda recordado (/itemshadows on <slot>).");
 		return done(p, true);
 	}
 
@@ -198,7 +207,7 @@ public class RocketLink implements ModInitializer {
 		ServerPlayer p = ctx.getSource().getPlayerOrException();
 		Collection<Link> links = LinkData.get(p.level().getServer()).of(p.getUUID());
 		if (links.isEmpty()) {
-			ok(ctx, "Sin links. Mirá un cofre y usá /rocketlink link <mano|1-9>, o abrí el menú con K.");
+			ok(ctx, "Sin links. Mirá un cofre y usá /itemshadows link <mano|1-9>, o abrí el menú con K.");
 			return 1;
 		}
 		for (Link l : links) {
@@ -212,7 +221,7 @@ public class RocketLink implements ModInitializer {
 
 	private static int cmdItemsList(CommandContext<CommandSourceStack> ctx) {
 		List<String> names = new ArrayList<>();
-		for (Identifier id : RocketLinkConfig.list()) names.add(id.toString());
+		for (Identifier id : ItemShadowsConfig.list()) names.add(id.toString());
 		ok(ctx, "Ítems permitidos: " + (names.isEmpty() ? "(ninguno)" : String.join(", ", names)));
 		return 1;
 	}
@@ -227,16 +236,16 @@ public class RocketLink implements ModInitializer {
 			return 0;
 		}
 		Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-		if (RocketLinkConfig.add(id)) ok(ctx, "Agregado a la lista: " + id);
+		if (ItemShadowsConfig.add(id)) ok(ctx, "Agregado a la lista: " + id);
 		else fail(ctx, id + " ya estaba en la lista.");
-		if (ctx.getSource().getPlayer() != null) RocketLinkNet.sendState(ctx.getSource().getPlayer());
+		if (ctx.getSource().getPlayer() != null) ItemShadowsNet.sendState(ctx.getSource().getPlayer());
 		return 1;
 	}
 
 	private static int cmdItemsRemove(CommandContext<CommandSourceStack> ctx, Identifier id) {
-		if (RocketLinkConfig.remove(id)) ok(ctx, "Quitado de la lista: " + id + ". Los links activos con ese ítem se desactivan al re-vincular.");
+		if (ItemShadowsConfig.remove(id)) ok(ctx, "Quitado de la lista: " + id + ". Los links activos con ese ítem se desactivan al re-vincular.");
 		else fail(ctx, id + " no estaba en la lista.");
-		if (ctx.getSource().getPlayer() != null) RocketLinkNet.sendState(ctx.getSource().getPlayer());
+		if (ctx.getSource().getPlayer() != null) ItemShadowsNet.sendState(ctx.getSource().getPlayer());
 		return 1;
 	}
 }

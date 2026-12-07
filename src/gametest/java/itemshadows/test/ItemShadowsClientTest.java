@@ -1,4 +1,4 @@
-package rocketlink.test;
+package itemshadows.test;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -21,12 +21,16 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import rocketlink.LinkData;
-import rocketlink.LinkManager;
-import rocketlink.LinkSlot;
-import rocketlink.client.RocketLinkClient;
-import rocketlink.client.RocketLinkScreen;
+import itemshadows.LinkData;
+import itemshadows.LinkManager;
+import itemshadows.LinkSlot;
+import itemshadows.client.ItemShadowsClient;
+import itemshadows.client.ItemShadowsScreen;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Set;
@@ -38,8 +42,8 @@ import java.util.Set;
  * después de cada paso que (a) el slot del jugador y el del cofre son la MISMA instancia y
  * (b) el total de cada ítem en el mundo es exactamente el esperado, o sea que nunca hay dupe.
  */
-public class RocketLinkClientTest implements FabricClientGameTest {
-	private static final Logger LOG = LoggerFactory.getLogger("rocketlink-test");
+public class ItemShadowsClientTest implements FabricClientGameTest {
+	private static final Logger LOG = LoggerFactory.getLogger("itemshadows-test");
 
 	// Lejos del spawn para que el chunk se pueda descargar.
 	private static final BlockPos STAND = new BlockPos(3000, 150, 3000);
@@ -98,6 +102,18 @@ public class RocketLinkClientTest implements FabricClientGameTest {
 			});
 		}
 
+		// Simula un mundo guardado con el nombre viejo del mod (Rocket Link): el link tiene que sobrevivir.
+		step("3b. migración: data/itemshadows/links.dat → data/rocketlink/links.dat (como un save viejo)");
+		try {
+			Path data = save.getSaveDirectory().resolve("data");
+			Path now = data.resolve("itemshadows").resolve("links.dat");
+			check(Files.exists(now), "no se guardó " + now);
+			Files.createDirectories(data.resolve("rocketlink"));
+			Files.move(now, data.resolve("rocketlink").resolve("links.dat"));
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+
 		// ---------------------------------------------------------------- sesión 2: recargar
 		try (TestSingleplayerContext sp = save.open()) {
 			TestServerContext srv = sp.getServer();
@@ -105,6 +121,7 @@ public class RocketLinkClientTest implements FabricClientGameTest {
 
 			step("4. guardar y recargar: se re-vincula sin duplicar");
 			srv.waitFor(s -> isActive(s, OFF), 400);
+			check(!Files.exists(save.getSaveDirectory().resolve("data/rocketlink/links.dat")), "no se migró data/rocketlink/links.dat");
 			srv.runOnServer(s -> {
 				assertShared(s, OFF, MIRROR, 35);
 				assertTotal(s, Items.FIREWORK_ROCKET, 35);
@@ -205,7 +222,7 @@ public class RocketLinkClientTest implements FabricClientGameTest {
 			});
 
 			step("12. dos links a la vez: cohetes en la mano + piedra en la barra 9");
-			srv.runCommand("rocketlink items add minecraft:cobblestone");
+			srv.runCommand("itemshadows items add minecraft:cobblestone");
 			buildStation(srv, MIRROR2, HOPPER2, PROVISION2);
 			srv.runCommand("item replace entity @a hotbar.8 with minecraft:cobblestone 10");
 			ctx.waitTicks(2);
@@ -256,24 +273,24 @@ public class RocketLinkClientTest implements FabricClientGameTest {
 			});
 
 			step("16. menú: abre con el estado del servidor (capturas en build/run/clientGameTest/screenshots)");
-			ctx.runOnClient(mc -> mc.gui.setScreen(new RocketLinkScreen(null)));
-			ctx.waitFor(mc -> RocketLinkClient.lastState != null && RocketLinkClient.lastState.links().size() == 2, 200);
+			ctx.runOnClient(mc -> mc.gui.setScreen(new ItemShadowsScreen(null)));
+			ctx.waitFor(mc -> ItemShadowsClient.lastState != null && ItemShadowsClient.lastState.links().size() == 2, 200);
 			ctx.waitTicks(20);
-			ctx.takeScreenshot("rocketlink-menu-links");
+			ctx.takeScreenshot("itemshadows-menu-links");
 			ctx.clickScreenButton("Ítems permitidos");
 			ctx.waitTicks(10);
-			ctx.takeScreenshot("rocketlink-menu-items");
+			ctx.takeScreenshot("itemshadows-menu-items");
 			ctx.runOnClient(mc -> mc.gui.setScreen(null));
 			ctx.waitTicks(5);
 		}
 
-		LOG.info("[rocketlink-test] TODOS LOS PASOS OK");
+		LOG.info("[itemshadows-test] TODOS LOS PASOS OK");
 	}
 
 	// ---------------------------------------------------------------- helpers
 
 	private static void step(String name) {
-		LOG.info("[rocketlink-test] {}", name);
+		LOG.info("[itemshadows-test] {}", name);
 	}
 
 	private static void buildStation(TestServerContext srv, BlockPos mirror, BlockPos hopper, BlockPos provision) {
@@ -351,6 +368,6 @@ public class RocketLinkClientTest implements FabricClientGameTest {
 	}
 
 	private static void check(boolean ok, String message) {
-		if (!ok) throw new AssertionError("[rocketlink-test] " + message);
+		if (!ok) throw new AssertionError("[itemshadows-test] " + message);
 	}
 }

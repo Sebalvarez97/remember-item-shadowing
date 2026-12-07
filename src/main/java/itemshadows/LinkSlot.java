@@ -1,4 +1,4 @@
-package rocketlink;
+package itemshadows;
 
 import net.minecraft.world.entity.player.Inventory;
 

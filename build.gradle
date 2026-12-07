@@ -15,7 +15,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"rocketlink" {
+		"itemshadows" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -27,7 +27,7 @@ loom {
 fabricApi {
 	configureTests {
 		createSourceSet = true
-		modId = "rocketlink-test"
+		modId = "itemshadows-test"
 		enableGameTests = false
 		enableClientGameTests = true
 		eula = false

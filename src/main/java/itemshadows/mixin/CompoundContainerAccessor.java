@@ -1,4 +1,4 @@
-package rocketlink.mixin;
+package itemshadows.mixin;
 
 import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(CompoundContainer.class)
 public interface CompoundContainerAccessor {
 	@Accessor("container1")
-	Container rocketlink$getContainer1();
+	Container itemshadows$getContainer1();
 
 	@Accessor("container2")
-	Container rocketlink$getContainer2();
+	Container itemshadows$getContainer2();
 }

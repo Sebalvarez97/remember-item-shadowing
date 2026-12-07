@@ -1,4 +1,4 @@
-# Rocket Link
+# ItemShadows
 
 Mod Fabric para **Minecraft Java 26.3** (camino B del proyecto "Cohetes inalámbricos").
 
@@ -10,6 +10,11 @@ sobre el mismo objeto. Lo que entra en la base aparece en tu slot.
 Podés tener **varios links a la vez** (por ejemplo cohetes en la mano secundaria y piedra en
 la barra 9), cada uno con su propio cofre espejo y su tolva.
 
+> Antes se llamaba **Rocket Link** (id `rocketlink`). Desde la 2.1 se llama ItemShadows:
+> `/rocketlink` sigue andando como alias de `/itemshadows`, y al arrancar se migran solos
+> `config/rocketlink.json` y los links guardados en cada mundo (`data/rocketlink/links.dat`).
+> No pongas los dos jars juntos en `mods`: Fabric no arranca (`breaks`).
+>
 > La versión 1.0 (solo cohetes en la mano secundaria) está guardada en el tag `v1.0` y en
 > `releases/rocket-link-1.0.0.jar`.
 
@@ -34,12 +39,12 @@ y nada más.
 ## Instalar
 
 1. `./gradlew build`
-2. Copiá `build/libs/rocket-link-<versión>.jar` a `.minecraft/mods/` (sacá la versión anterior).
+2. Copiá `build/libs/item-shadows-<versión>.jar` a `.minecraft/mods/` (sacá la versión anterior).
 3. **Probalo primero en una copia del mundo.**
 
 ## Uso
 
-### Menú (tecla **K**, o Mod Menu → Rocket Link → Configurar)
+### Menú (tecla **K**, o Mod Menu → ItemShadows → Configurar)
 
 - **Links**: una fila por slot (mano secundaria y barra 1–9) con su estado y cantidad.
   - *Linkear al cofre que miro*: mirá el cofre espejo de cerca, abrí el menú y tocá el botón
@@ -56,16 +61,16 @@ El menú no pausa el juego, así que ves las cantidades subir mientras la tolva 
 
 | Comando | Qué hace |
 |---|---|
-| `/rocketlink` mirando un cofre | Linkea la mano secundaria con ese cofre |
-| `/rocketlink link <mano\|1-9>` mirando un cofre | Linkea ese slot con ese cofre |
+| `/itemshadows` mirando un cofre | Linkea la mano secundaria con ese cofre |
+| `/itemshadows link <mano\|1-9>` mirando un cofre | Linkea ese slot con ese cofre |
 | Shift + clic derecho a un cofre, mano principal vacía e ítem permitido en la secundaria | Linkea la mano secundaria |
-| `/rocketlink off [<mano\|1-9>\|todos]` | Desactiva (sin argumento: todos). Los ítems quedan con vos; el cofre queda recordado |
-| `/rocketlink on <mano\|1-9>` | Vuelve a activar con el cofre recordado |
-| `/rocketlink borrar <mano\|1-9>` | Desactiva y olvida el cofre |
-| `/rocketlink status` | Lista tus links: cofre, estado y cantidad |
-| `/rocketlink items` | Lista los ítems permitidos |
-| `/rocketlink items add <ítem>` / `addhand` / `remove <ítem>` | Agrega (por nombre o el de la mano principal) o quita un ítem permitido |
-| `/rocketlink reload` | Relee `config/rocketlink.json` |
+| `/itemshadows off [<mano\|1-9>\|todos]` | Desactiva (sin argumento: todos). Los ítems quedan con vos; el cofre queda recordado |
+| `/itemshadows on <mano\|1-9>` | Vuelve a activar con el cofre recordado |
+| `/itemshadows borrar <mano\|1-9>` | Desactiva y olvida el cofre |
+| `/itemshadows status` | Lista tus links: cofre, estado y cantidad |
+| `/itemshadows items` | Lista los ítems permitidos |
+| `/itemshadows items add <ítem>` / `addhand` / `remove <ítem>` | Agrega (por nombre o el de la mano principal) o quita un ítem permitido |
+| `/itemshadows reload` | Relee `config/itemshadows.json` |
 
 Reglas:
 
@@ -77,7 +82,7 @@ Reglas:
 
 ### Config
 
-`config/rocketlink.json` (se crea solo; el menú y los comandos lo editan):
+`config/itemshadows.json` (se crea solo; el menú y los comandos lo editan):
 
 ```json
 { "whitelist": ["minecraft:firework_rocket"] }
@@ -100,7 +105,7 @@ Un link tiene tres estados:
 - **ACTIVO**: estás online y el chunk del cofre está cargado. Tu slot y el cofre son el mismo objeto.
 - **SUSPENDIDO**: falta una de las dos cosas. Cada lado tiene su propio objeto. El cofre se
   queda con una *sombra* (copia) de lo que tenías, y el mod anota cuántos ítems son sombra
-  (`snapshot`) en `data/rocketlink_links.dat` del mundo.
+  (`snapshot`) en `data/itemshadows/links.dat` del mundo.
 - **DESACTIVADO**: no hay link, pero el cofre queda recordado para activarlo de nuevo.
 
 Al volver a estar las dos cosas, se **re-vincula**: el slot del jugador manda, la sombra del cofre se
@@ -124,7 +129,7 @@ Detalles que sostienen eso:
 | Entran ítems a tu slot vacío (los juntás del piso, shift+clic) | El cofre los adopta y el link sigue |
 | Chunk del cofre descargado | Link SUSPENDIDO. Seguís usando lo que tenés; al volver se re-vincula sin dupe |
 | Guardar y salir / recargar | Se re-vincula solo al entrar (cuando el chunk del cofre carga) |
-| Desactivar (menú o `/rocketlink off`) | Los ítems quedan con vos; el slot del cofre queda vacío |
+| Desactivar (menú o `/itemshadows off`) | Los ítems quedan con vos; el slot del cofre queda vacío |
 | Activar estando lejos | Queda SUSPENDIDO y se conecta al cargar el cofre; lo que tenga el cofre se suma a tu slot |
 | Morir | Los links activos **devuelven sus ítems al cofre** (no caen al piso). Los suspendidos se caen con el inventario. Todos quedan DESACTIVADOS |
 | Romper el cofre | Antes de que el cofre suelte su contenido, los ítems linkeados quedan con vos. El link se borra |
@@ -165,7 +170,8 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot"
 ```
 
 Abre el juego real, crea un mundo de prueba en `build/run/clientGameTest` (no toca tus
-saves) y recorre 16 pasos: linkear, tolva → mano, consumo, guardar/recargar, descarga de
+saves) y recorre 16 pasos: linkear, tolva → mano, consumo, migración desde un save de
+Rocket Link + guardar/recargar, descarga de
 chunk, recargar estando lejos, stack en 0 y relleno, clic en la mano, romper el cofre, morir,
 activar desde lejos, dos links a la vez, un cofre por link, ítems que entran al slot vacío,
 tecla numérica, y el menú (con capturas en `build/run/clientGameTest/screenshots`).
@@ -181,11 +187,11 @@ de cada ítem en el mundo** sea el esperado (sin dupe y sin pérdida).
 ## Plan de pruebas manual (`./gradlew runClient`)
 
 Mundo nuevo en creativo, trucos activados. Antes de cada prueba, `/gamemode survival`
-(en creativo los cohetes no se gastan). Usá `/rocketlink status` para ver el estado.
+(en creativo los cohetes no se gastan). Usá `/itemshadows status` para ver el estado.
 
 1. **Armar**: cofre arriba, tolva apuntando abajo, cofre espejo abajo. Llená los slots 2–27
    del espejo con palitos. Poné 10 cohetes en la mano secundaria.
-2. **Linkear**: mirá el espejo y `/rocketlink`. Esperado: mensaje "Linkeado…", el slot 1 del
+2. **Linkear**: mirá el espejo y `/itemshadows`. Esperado: mensaje "Linkeado…", el slot 1 del
    espejo muestra 10 cohetes.
 3. **Tolva**: poné 30 cohetes en el cofre de arriba. Esperado: en unos 12 s la mano llega a 40.
 4. **Uso**: con élitros, usá 5 cohetes volando. Esperado: el espejo baja a 35.

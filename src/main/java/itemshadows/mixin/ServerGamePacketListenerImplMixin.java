@@ -1,4 +1,4 @@
-package rocketlink.mixin;
+package itemshadows.mixin;
 
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import rocketlink.LinkManager;
+import itemshadows.LinkManager;
 
 /** El inventario de creativo manda copias de los stacks: cortar el link antes de aplicarlas. */
 @Mixin(ServerGamePacketListenerImpl.class)
@@ -17,7 +17,7 @@ public abstract class ServerGamePacketListenerImplMixin {
 	public ServerPlayer player;
 
 	@Inject(method = "handleSetCreativeModeSlot", at = @At("HEAD"))
-	private void rocketlink$beforeCreativeSlot(ServerboundSetCreativeModeSlotPacket packet, CallbackInfo ci) {
+	private void itemshadows$beforeCreativeSlot(ServerboundSetCreativeModeSlotPacket packet, CallbackInfo ci) {
 		// El primer llamado llega por el hilo de red y se re-encola en el hilo del servidor.
 		if (!player.level().getServer().isSameThread()) return;
 		LinkManager.onCreativeSlot(player);
