@@ -1,0 +1,13 @@
+{
+	"schemaVersion": 1,
+	"id": "rocketlink-test",
+	"version": "1.0.0",
+	"name": "Rocket Link (tests)",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": ["rocketlink.test.RocketLinkClientTest"]
+	},
+	"depends": {
+		"rocketlink": "*"
+	}
+}

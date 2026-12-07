@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "rocketlink.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"AbstractContainerMenuMixin",
+		"BlockEntityMixin",
+		"CompoundContainerAccessor",
+		"ServerGamePacketListenerImplMixin",
+		"ServerPlayerMixin"
+	],
+	"injectors": { "defaultRequire": 1 },
+	"overwrites": { "requireAnnotations": true }
+}

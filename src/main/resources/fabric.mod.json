@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "rocketlink",
+	"version": "${version}",
+	"name": "Rocket Link",
+	"description": "Linkea la mano secundaria con un slot de un cofre (mismo ItemStack): lo que la tolva mete en el cofre aparece en tu mano.",
+	"authors": ["Sebastián"],
+	"license": "CC0-1.0",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["rocketlink.RocketLink"]
+	},
+	"mixins": ["rocketlink.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
