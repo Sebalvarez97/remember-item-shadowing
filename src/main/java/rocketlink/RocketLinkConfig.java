@@ -13,16 +13,17 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** config/rocketlink.json — whitelist de ítems que se pueden linkear. */
+/** config/rocketlink.json — lista de ítems que se pueden linkear. */
 public final class RocketLinkConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("rocketlink.json");
 
-	private static Set<Identifier> whitelist = Set.of(Identifier.withDefaultNamespace("firework_rocket"));
+	/** Orden de inserción, para mostrarla igual que en el archivo. */
+	private static Set<Identifier> whitelist = new LinkedHashSet<>(List.of(Identifier.withDefaultNamespace("firework_rocket")));
 
 	/** Forma del JSON en disco. */
 	private static final class Data {
@@ -31,7 +32,7 @@ public final class RocketLinkConfig {
 
 	private RocketLinkConfig() {}
 
-	public static void load() {
+	public static synchronized void load() {
 		Data data = new Data();
 		try {
 			if (Files.exists(FILE)) {
@@ -39,27 +40,55 @@ public final class RocketLinkConfig {
 					Data read = GSON.fromJson(r, Data.class);
 					if (read != null && read.whitelist != null) data = read;
 				}
-			} else {
-				Files.createDirectories(FILE.getParent());
-				try (Writer w = Files.newBufferedWriter(FILE)) {
-					GSON.toJson(data, w);
-				}
 			}
 		} catch (IOException | RuntimeException e) {
-			RocketLink.LOGGER.warn("No pude leer {}; uso la whitelist por defecto", FILE, e);
+			RocketLink.LOGGER.warn("No pude leer {}; uso la lista por defecto", FILE, e);
 		}
 
-		Set<Identifier> ids = new HashSet<>();
+		Set<Identifier> ids = new LinkedHashSet<>();
 		for (String s : data.whitelist) {
 			Identifier id = Identifier.tryParse(s);
 			if (id != null) ids.add(id);
-			else RocketLink.LOGGER.warn("Ítem inválido en la whitelist: {}", s);
+			else RocketLink.LOGGER.warn("Ítem inválido en la lista: {}", s);
 		}
-		whitelist = Set.copyOf(ids);
-		RocketLink.LOGGER.info("Whitelist: {}", whitelist);
+		whitelist = ids;
+		if (!Files.exists(FILE)) save();
+		RocketLink.LOGGER.info("Ítems permitidos: {}", whitelist);
 	}
 
-	public static boolean isAllowed(ItemStack stack) {
+	private static synchronized void save() {
+		Data data = new Data();
+		data.whitelist = new ArrayList<>();
+		for (Identifier id : whitelist) data.whitelist.add(id.toString());
+		try {
+			Files.createDirectories(FILE.getParent());
+			try (Writer w = Files.newBufferedWriter(FILE)) {
+				GSON.toJson(data, w);
+			}
+		} catch (IOException e) {
+			RocketLink.LOGGER.warn("No pude guardar {}", FILE, e);
+		}
+	}
+
+	public static synchronized boolean isAllowed(ItemStack stack) {
 		return !stack.isEmpty() && whitelist.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+	}
+
+	public static synchronized List<Identifier> list() {
+		return List.copyOf(whitelist);
+	}
+
+	/** @return false si ya estaba. */
+	public static synchronized boolean add(Identifier id) {
+		boolean added = whitelist.add(id);
+		if (added) save();
+		return added;
+	}
+
+	/** @return false si no estaba. */
+	public static synchronized boolean remove(Identifier id) {
+		boolean removed = whitelist.remove(id);
+		if (removed) save();
+		return removed;
 	}
 }

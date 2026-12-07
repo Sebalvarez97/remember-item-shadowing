@@ -12,9 +12,12 @@ repositories {
 }
 
 loom {
+	splitEnvironmentSourceSets()
+
 	mods {
 		"rocketlink" {
 			sourceSet sourceSets.main
+			sourceSet sourceSets.client
 		}
 	}
 }
@@ -38,6 +41,9 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Mod Menu (solo para compilar el botón "Configurar"; MIT). Copia del jar de .minecraft/mods.
+	clientCompileOnly files("libs/modmenu-21.0.0.jar")
 
 	// Para probar junto a otros mods (ej. Lithium): -PextraRuntimeMods="ruta1.jar;ruta2.jar"
 	if (project.hasProperty("extraRuntimeMods")) {

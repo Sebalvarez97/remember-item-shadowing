@@ -1,7 +1,6 @@
 package rocketlink.mixin;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
@@ -20,8 +19,6 @@ public abstract class AbstractContainerMenuMixin {
 		if (!(player instanceof ServerPlayer sp)) return;
 		AbstractContainerMenu self = (AbstractContainerMenu) (Object) this;
 		Slot slot = slotIndex >= 0 && slotIndex < self.slots.size() ? self.slots.get(slotIndex) : null;
-		// SWAP con botón 40 = tecla F sobre un slot: intercambia ese slot con la mano secundaria.
-		boolean swapsWithOffhand = input == ContainerInput.SWAP && button == Inventory.SLOT_OFFHAND;
-		if (slot != null || swapsWithOffhand) LinkManager.onMenuClick(sp, slot, swapsWithOffhand);
+		LinkManager.onMenuClick(sp, slot, input, button);
 	}
 }

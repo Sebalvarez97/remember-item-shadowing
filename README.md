@@ -2,10 +2,16 @@
 
 Mod Fabric para **Minecraft Java 26.3** (camino B del proyecto "Cohetes inalámbricos").
 
-Linkea la **mano secundaria** con el **primer slot de un cofre o barril**: los dos slots
-apuntan a la **misma instancia de `ItemStack`**. La tolva que llena el cofre hace `grow()`
-sobre ese objeto, y usar un cohete hace `shrink()` sobre el mismo objeto. Lo que entra en la
-base aparece en tu mano, sin ocupar inventario.
+Linkea slots de tu inventario (**mano secundaria** o **barra rápida 1–9**) con el **primer
+slot de un cofre o barril**: los dos slots apuntan a la **misma instancia de `ItemStack`**.
+La tolva que llena el cofre hace `grow()` sobre ese objeto, y usar el ítem hace `shrink()`
+sobre el mismo objeto. Lo que entra en la base aparece en tu slot.
+
+Podés tener **varios links a la vez** (por ejemplo cohetes en la mano secundaria y piedra en
+la barra 9), cada uno con su propio cofre espejo y su tolva.
+
+> La versión 1.0 (solo cohetes en la mano secundaria) está guardada en el tag `v1.0` y en
+> `releases/rocket-link-1.0.0.jar`.
 
 ```
  mano secundaria ──┐
@@ -13,7 +19,7 @@ base aparece en tu mano, sin ocupar inventario.
  cofre espejo (1) ─┘
 ```
 
-No crea ítems: solo los transporta. Si la base no está cargada, la mano conserva lo que tiene
+No crea ítems: solo los transporta. Si la base no está cargada, el slot conserva lo que tiene
 y nada más.
 
 ## Requisitos
@@ -28,27 +34,50 @@ y nada más.
 ## Instalar
 
 1. `./gradlew build`
-2. Copiá `build/libs/rocket-link-1.0.0.jar` a `.minecraft/mods/`.
+2. Copiá `build/libs/rocket-link-<versión>.jar` a `.minecraft/mods/` (sacá la versión anterior).
 3. **Probalo primero en una copia del mundo.**
 
 ## Uso
 
-| Acción | Qué hace |
+### Menú (tecla **K**, o Mod Menu → Rocket Link → Configurar)
+
+- **Links**: una fila por slot (mano secundaria y barra 1–9) con su estado y cantidad.
+  - *Linkear al cofre que miro*: mirá el cofre espejo de cerca, abrí el menú y tocá el botón
+    en la fila del slot que querés.
+  - *Desactivar* / *Activar*: corta el link o lo vuelve a conectar con el mismo cofre
+    (aunque estés lejos: se conecta cuando cargue el chunk del cofre).
+  - *Borrar*: corta el link y olvida el cofre.
+- **Ítems permitidos**: la lista de ítems que se pueden linkear. *Agregar* suma el ítem que
+  tenés en la mano principal; *Quitar* lo saca.
+
+El menú no pausa el juego, así que ves las cantidades subir mientras la tolva trabaja.
+
+### Comandos
+
+| Comando | Qué hace |
 |---|---|
-| `/rocketlink` mirando un cofre | Linkea la mano secundaria ⇄ slot 1 de ese cofre |
-| Shift + clic derecho a un cofre, con la mano principal vacía y cohetes en la secundaria | Lo mismo |
-| `/rocketlink off` | Corta el link. Los ítems quedan en tu mano; el slot del cofre queda vacío |
-| `/rocketlink status` | Muestra el cofre, el estado (ACTIVO / SUSPENDIDO) y cuántos ítems tenés |
+| `/rocketlink` mirando un cofre | Linkea la mano secundaria con ese cofre |
+| `/rocketlink link <mano\|1-9>` mirando un cofre | Linkea ese slot con ese cofre |
+| Shift + clic derecho a un cofre, mano principal vacía e ítem permitido en la secundaria | Linkea la mano secundaria |
+| `/rocketlink off [<mano\|1-9>\|todos]` | Desactiva (sin argumento: todos). Los ítems quedan con vos; el cofre queda recordado |
+| `/rocketlink on <mano\|1-9>` | Vuelve a activar con el cofre recordado |
+| `/rocketlink borrar <mano\|1-9>` | Desactiva y olvida el cofre |
+| `/rocketlink status` | Lista tus links: cofre, estado y cantidad |
+| `/rocketlink items` | Lista los ítems permitidos |
+| `/rocketlink items add <ítem>` / `addhand` / `remove <ítem>` | Agrega (por nombre o el de la mano principal) o quita un ítem permitido |
 | `/rocketlink reload` | Relee `config/rocketlink.json` |
 
-Al linkear, si la mano y el slot del cofre tienen el mismo ítem, se juntan en un solo stack
-(si entran en 64). Si tienen ítems distintos, o algo fuera de la whitelist, no se linkea.
+Reglas:
 
-Un link por jugador: linkear otro cofre corta el anterior.
+- Un link por slot, y **un cofre por link** (no se pueden compartir cofres).
+- Solo ítems que se apilan (más de 1 por slot); si no, la tolva no tiene a qué sumarle.
+- Al linkear, si el slot y el cofre tienen el mismo ítem, se juntan en un stack. Si no entran
+  en 64, lo que sobra se guarda en el resto del cofre o en tu inventario (nunca se pierde).
+  Si tienen ítems distintos, no se linkea.
 
 ### Config
 
-`config/rocketlink.json` (se crea solo):
+`config/rocketlink.json` (se crea solo; el menú y los comandos lo editan):
 
 ```json
 { "whitelist": ["minecraft:firework_rocket"] }
@@ -66,14 +95,15 @@ El chunk del cofre espejo tiene que estar cargado para que el link esté ACTIVO 
 
 ## Cómo funciona
 
-Un link tiene dos estados:
+Un link tiene tres estados:
 
-- **ACTIVO**: estás online y el chunk del cofre está cargado. Mano y cofre son el mismo objeto.
+- **ACTIVO**: estás online y el chunk del cofre está cargado. Tu slot y el cofre son el mismo objeto.
 - **SUSPENDIDO**: falta una de las dos cosas. Cada lado tiene su propio objeto. El cofre se
   queda con una *sombra* (copia) de lo que tenías, y el mod anota cuántos ítems son sombra
   (`snapshot`) en `data/rocketlink_links.dat` del mundo.
+- **DESACTIVADO**: no hay link, pero el cofre queda recordado para activarlo de nuevo.
 
-Al volver a estar las dos cosas, se **re-vincula**: la mano manda, la sombra del cofre se
+Al volver a estar las dos cosas, se **re-vincula**: el slot del jugador manda, la sombra del cofre se
 descarta, y solo se suman los ítems *reales* que hayan entrado al cofre mientras tanto
 (`cantidad del cofre − snapshot`). Así nunca se duplica, aunque el juego guarde la mano y el
 cofre por separado.
@@ -90,18 +120,22 @@ Detalles que sostienen eso:
 
 | Caso | Qué pasa |
 |---|---|
-| El stack llega a 0 | **El link sobrevive.** Cuando la tolva vuelve a meter cohetes en el slot vacío, la mano adopta ese stack nuevo |
-| Chunk del cofre descargado | Link SUSPENDIDO. Seguís usando lo que tenés en la mano; al volver se re-vincula sin dupe |
+| El stack llega a 0 | **El link sobrevive.** Cuando la tolva vuelve a meter ítems en el slot vacío del cofre, tu slot adopta ese stack nuevo |
+| Entran ítems a tu slot vacío (los juntás del piso, shift+clic) | El cofre los adopta y el link sigue |
+| Chunk del cofre descargado | Link SUSPENDIDO. Seguís usando lo que tenés; al volver se re-vincula sin dupe |
 | Guardar y salir / recargar | Se re-vincula solo al entrar (cuando el chunk del cofre carga) |
-| `/rocketlink off` | Los ítems quedan en la mano; el slot del cofre queda vacío |
-| Morir | Si el link está activo, los cohetes **vuelven al cofre** (no caen al piso). Si estaba suspendido, se caen con el resto del inventario. El link se corta |
-| Romper el cofre | Se corta antes de que el cofre suelte su contenido: los cohetes quedan en tu mano, no caen al piso |
-| Clic en la mano secundaria en el inventario (o tecla F sobre un slot) | Se corta; los ítems quedan con vos y el slot del cofre queda vacío |
-| Clic en el slot linkeado del cofre | Se corta; los ítems quedan en el cofre y la mano queda vacía |
-| Tecla F (intercambiar manos) fuera del inventario | Se corta; los ítems quedan con vos |
-| Inventario de creativo | Cualquier cambio desde el inventario de creativo corta el link y vacía el slot del cofre (el cliente manda copias de los stacks; así no se duplica) |
-| Alguien reemplaza el slot del cofre (comando, otro mod) | Se corta; cada lado conserva su propio stack |
-| Al re-vincular, el cofre tiene otro ítem en el slot 1 | Se corta; no se toca ese ítem |
+| Desactivar (menú o `/rocketlink off`) | Los ítems quedan con vos; el slot del cofre queda vacío |
+| Activar estando lejos | Queda SUSPENDIDO y se conecta al cargar el cofre; lo que tenga el cofre se suma a tu slot |
+| Morir | Los links activos **devuelven sus ítems al cofre** (no caen al piso). Los suspendidos se caen con el inventario. Todos quedan DESACTIVADOS |
+| Romper el cofre | Antes de que el cofre suelte su contenido, los ítems linkeados quedan con vos. El link se borra |
+| Clic en tu slot linkeado en el inventario, o tecla numérica / F que lo intercambia | Se desactiva; los ítems quedan con vos y el slot del cofre queda vacío |
+| Clic en el slot linkeado del cofre | Se desactiva; los ítems quedan en el cofre y tu slot queda vacío |
+| Tecla F fuera del inventario, clic del medio que cambia la barra | Se desactiva; los ítems quedan con vos |
+| Tirar con Q | Lo que tirás sale del stack compartido (el cofre también baja); el link sigue |
+| Inventario de creativo | Cualquier cambio desde el inventario de creativo desactiva tus links y vacía sus slots del cofre (el cliente manda copias de los stacks; así no se duplica) |
+| Alguien reemplaza el slot del cofre (comando, otro mod) | Se desactiva; cada lado conserva su propio stack |
+| Al re-vincular, el cofre tiene otro ítem en el slot 1 | Se desactiva; no se toca ese ítem |
+| Sacás un ítem de la lista de permitidos | Los links con ese ítem se desactivan al re-vincular, sin duplicar |
 
 ### Desvío del brief: sin data component en el stack
 
@@ -111,7 +145,9 @@ la tolva no podría hacer `grow()` sobre él (vanilla solo junta stacks con los 
 componentes) y el link dejaría de recibir cohetes. Además, si un día sacás el mod, los
 cohetes quedarían con un componente desconocido.
 
-La persistencia vive entera en `SavedData` (jugador ↔ dimensión + pos + slot + snapshot).
+La persistencia vive entera en `SavedData` (jugador + slot del jugador ↔ dimensión + pos +
+slot del cofre + snapshot + activado). Los mundos de la v1.0 cargan igual: un link viejo se
+toma como de la mano secundaria.
 
 ## Compilar
 
@@ -129,16 +165,18 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot"
 ```
 
 Abre el juego real, crea un mundo de prueba en `build/run/clientGameTest` (no toca tus
-saves) y recorre: linkear, tolva → mano, consumo, guardar/recargar, descarga de chunk,
-recargar estando lejos, stack en 0 y relleno, clic en la mano, romper el cofre y morir.
+saves) y recorre 16 pasos: linkear, tolva → mano, consumo, guardar/recargar, descarga de
+chunk, recargar estando lejos, stack en 0 y relleno, clic en la mano, romper el cofre, morir,
+activar desde lejos, dos links a la vez, un cofre por link, ítems que entran al slot vacío,
+tecla numérica, y el menú (con capturas en `build/run/clientGameTest/screenshots`).
 Para probarlo junto a tus mods (por ejemplo Lithium, que optimiza las tolvas):
 
 ```powershell
 ./gradlew runClientGameTest -Pfabric_api_version=0.166.0+26.3 "-PextraRuntimeMods=<path/to/lithium.jar>"
 ```
 
-Después de cada paso verifica que mano y cofre sean el mismo objeto y que el **total de
-cohetes del mundo** sea el esperado (sin dupe y sin pérdida).
+Después de cada paso verifica que tu slot y el cofre sean el mismo objeto y que el **total
+de cada ítem en el mundo** sea el esperado (sin dupe y sin pérdida).
 
 ## Plan de pruebas manual (`./gradlew runClient`)
 
@@ -167,10 +205,19 @@ Mundo nuevo en creativo, trucos activados. Antes de cada prueba, `/gamemode surv
 14. **Tecla F**: re-linkeá y apretá F. Esperado: link cortado, los cohetes quedan en tu mano
     principal y el espejo queda vacío.
 15. **Cofre doble**: repetí 2–4 con un cofre doble (se linkea el slot 1 de la mitad que miraste).
+16. **Menú**: apretá K. Mirá un segundo cofre espejo, abrí el menú y linkeá la barra 9 con
+    bloques (agregalos antes en *Ítems permitidos*). Esperado: las dos filas en ACTIVO y las
+    cantidades subiendo mientras las tolvas trabajan.
+17. **Barra rápida**: con la barra 9 linkeada, colocá bloques (el espejo baja), vaciala y
+    juntá bloques del piso (el link sigue), tirá uno con Q (el espejo también baja), y apretá 9 sobre otro slot del inventario
+    (se desactiva sin duplicar).
+18. **Activar desde lejos**: desactivá un link, alejate más de 1000 bloques, activalo desde
+    el menú (queda SUSPENDIDO) y volvé (pasa a ACTIVO).
 
 ## Limitaciones conocidas
 
-- Solo un link por jugador, siempre al slot 1.
+- Un link por slot del jugador y un cofre por link; siempre el slot 1 del cofre.
+- Solo la mano secundaria y la barra rápida (no el resto del inventario ni la armadura).
 - Solo cofres (normales, trampa, dobles) y barriles.
 - Pensado para un jugador (singleplayer). En LAN funciona, pero no se probó.
 - Si el juego crashea entre dos autoguardados, vuelve al último guardado como en vanilla; el

@@ -3,12 +3,14 @@
 	"id": "rocketlink",
 	"version": "${version}",
 	"name": "Rocket Link",
-	"description": "Linkea la mano secundaria con un slot de un cofre (mismo ItemStack): lo que la tolva mete en el cofre aparece en tu mano.",
+	"description": "Linkea slots de tu inventario (mano secundaria o barra rápida) con cofres de la base: lo que la tolva mete en el cofre aparece en tu slot.",
 	"authors": ["Sebastián"],
 	"license": "CC0-1.0",
 	"environment": "*",
 	"entrypoints": {
-		"main": ["rocketlink.RocketLink"]
+		"main": ["rocketlink.RocketLink"],
+		"client": ["rocketlink.client.RocketLinkClient"],
+		"modmenu": ["rocketlink.client.ModMenuIntegration"]
 	},
 	"mixins": ["rocketlink.mixins.json"],
 	"depends": {
@@ -16,5 +18,8 @@
 		"minecraft": "~26.3",
 		"java": ">=25",
 		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
 	}
 }
