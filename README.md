@@ -1,230 +1,132 @@
-# ItemShadows
+# RememberItemShadowing
 
-Mod Fabric para **Minecraft Java 26.3** (camino B del proyecto "Cohetes inalámbricos").
+> [Español](README.es.md)
 
-Linkea slots de tu inventario (**mano secundaria** o **barra rápida 1–9**) con el **primer
-slot de un cofre o barril**: los dos slots apuntan a la **misma instancia de `ItemStack`**.
-La tolva que llena el cofre hace `grow()` sobre ese objeto, y usar el ítem hace `shrink()`
-sobre el mismo objeto. Lo que entra en la base aparece en tu slot.
+A Fabric mod for **Minecraft Java 26.3**: *item shadowing*, remembered and made safe.
 
-Podés tener **varios links a la vez** (por ejemplo cohetes en la mano secundaria y piedra en
-la barra 9), cada uno con su propio cofre espejo y su tolva.
-
-> Antes se llamaba **Rocket Link** (id `rocketlink`). Desde la 2.1 se llama ItemShadows:
-> `/rocketlink` sigue andando como alias de `/itemshadows`, y al arrancar se migran solos
-> `config/rocketlink.json` y los links guardados en cada mundo (`data/rocketlink/links.dat`).
-> No pongas los dos jars juntos en `mods`: Fabric no arranca (`breaks`).
->
-> La versión 1.0 (solo cohetes en la mano secundaria) está guardada en el tag `v1.0` y en
-> `releases/rocket-link-1.0.0.jar`.
+Link your **offhand** or a **hotbar slot (1–9)** to the **first slot of a chest or barrel**.
+Both slots then hold the **very same `ItemStack` instance**: when a hopper fills the chest it
+grows that stack, and when you use the item it shrinks the same stack. Whatever enters your base
+shows up in your slot, from anywhere, as long as the chest's chunk is loaded.
 
 ```
- mano secundaria ──┐
-                   ├──► [ ItemStack: 64 cohetes ]  ◄── la tolva hace grow() acá
- cofre espejo (1) ─┘
+ offhand ──────────┐
+                   ├──► [ ItemStack: 64 rockets ]  ◄── the hopper grows it here
+ mirror chest (1) ─┘
 ```
 
-No crea ítems: solo los transporta. Si la base no está cargada, el slot conserva lo que tiene
-y nada más.
+Typical use: an elytra flight with endless firework rockets, fed by a rocket farm at home.
+You can have **several links at once** (e.g. rockets in the offhand and building blocks in hotbar 9),
+each with its own mirror chest and hopper.
 
-## Requisitos
+**It never creates items.** It only moves them. If the chest isn't loaded, your slot keeps what
+it has and nothing more. Every way the two sides can diverge (clicking the slot, breaking the
+chest, dying, the creative inventory, number-key swaps…) cuts the link so items end up on one
+side only.
 
-| | Versión |
+## Requirements
+
+| | Version |
 |---|---|
 | Minecraft | 26.3 |
 | Fabric Loader | ≥ 0.20.1 |
-| Fabric API | cualquiera para 26.3 (compilado contra `0.169.0+26.3`) |
+| Fabric API | any for 26.3 |
 | Java | 25 |
+| Mod Menu | optional (*Configure* button) |
 
-## Instalar
+Install it on the **server** (or in singleplayer). Clients need it only for the **K menu**:
+without it, players can still use the commands and see messages in English.
 
-1. `./gradlew build`
-2. Copiá `build/libs/item-shadows-<versión>.jar` a `.minecraft/mods/` (sacá la versión anterior).
-3. **Probalo primero en una copia del mundo.**
+## Usage
 
-## Uso
+### The station
 
-### Menú (tecla **K**, o Mod Menu → ItemShadows → Configurar)
+```
+Y+2  SUPPLY CHEST      ← your rocket farm output
+Y+1  HOPPER ↓          ← pointing into the chest below
+Y    MIRROR CHEST      ← slot 1 is linked; fill slots 2–27 with junk so the hopper only uses slot 1
+```
 
-- **Links**: una fila por slot (mano secundaria y barra 1–9) con su estado y cantidad.
-  - *Linkear al cofre que miro*: mirá el cofre espejo de cerca, abrí el menú y tocá el botón
-    en la fila del slot que querés.
-  - *Desactivar* / *Activar*: corta el link o lo vuelve a conectar con el mismo cofre
-    (aunque estés lejos: se conecta cuando cargue el chunk del cofre).
-  - *Borrar*: corta el link y olvida el cofre.
-- **Ítems permitidos**: la lista de ítems que se pueden linkear. *Agregar* suma el ítem que
-  tenés en la mano principal; *Quitar* lo saca.
+The mirror chest's chunk must be loaded (and ticking, for the hopper) for the link to be
+**ACTIVE**. Use `/forceload add ~ ~` or a chunk loader if you want it to work from anywhere.
 
-El menú no pausa el juego, así que ves las cantidades subir mientras la tolva trabaja.
+### Menu (K key, or Mod Menu → RememberItemShadowing → Configure)
 
-### Comandos
+- **Links**: one row per slot with its state and item count.
+  *Link to targeted chest*, *Disable* / *Enable* (works from far away: it connects when the
+  chest's chunk loads) and *Unlink* (forgets the chest).
+- **Allowed items**: the list of items that can be linked. Operators can add the item in their
+  main hand or remove items.
 
-| Comando | Qué hace |
+The menu doesn't pause the game, so you can watch the counts go up.
+
+### Commands
+
+| Command | What it does |
 |---|---|
-| `/itemshadows` mirando un cofre | Linkea la mano secundaria con ese cofre |
-| `/itemshadows link <mano\|1-9>` mirando un cofre | Linkea ese slot con ese cofre |
-| Shift + clic derecho a un cofre, mano principal vacía e ítem permitido en la secundaria | Linkea la mano secundaria |
-| `/itemshadows off [<mano\|1-9>\|todos]` | Desactiva (sin argumento: todos). Los ítems quedan con vos; el cofre queda recordado |
-| `/itemshadows on <mano\|1-9>` | Vuelve a activar con el cofre recordado |
-| `/itemshadows borrar <mano\|1-9>` | Desactiva y olvida el cofre |
-| `/itemshadows status` | Lista tus links: cofre, estado y cantidad |
-| `/itemshadows items` | Lista los ítems permitidos |
-| `/itemshadows items add <ítem>` / `addhand` / `remove <ítem>` | Agrega (por nombre o el de la mano principal) o quita un ítem permitido |
-| `/itemshadows reload` | Relee `config/itemshadows.json` |
+| `/ris` looking at a chest | Links your offhand to that chest (`/rememberitemshadowing` also works) |
+| `/ris link <offhand\|1-9>` looking at a chest | Links that slot to that chest |
+| Shift + right-click a chest with an empty main hand and an allowed item in the offhand | Links your offhand |
+| `/ris off [<offhand\|1-9>\|all]` | Disables (no argument: all). Items stay with you; the chest is remembered |
+| `/ris on <offhand\|1-9>` | Enables it again with the remembered chest |
+| `/ris unlink <offhand\|1-9>` | Disables and forgets the chest |
+| `/ris status` | Lists your links: chest, state and count |
+| `/ris items` | Lists the allowed items |
+| `/ris items add <item>` / `addhand` / `remove <item>` | Edits the allowed list. **Operators only** (or the owner of a singleplayer world) |
+| `/ris reload` | Reloads `config/ris.json`. **Operators only** |
 
-Reglas:
-
-- Un link por slot, y **un cofre por link** (no se pueden compartir cofres).
-- Solo ítems que se apilan (más de 1 por slot); si no, la tolva no tiene a qué sumarle.
-- Al linkear, si el slot y el cofre tienen el mismo ítem, se juntan en un stack. Si no entran
-  en 64, lo que sobra se guarda en el resto del cofre o en tu inventario (nunca se pierde).
-  Si tienen ítems distintos, no se linkea.
+Rules: one link per slot, **one chest per link**, only stackable items. When linking, if your
+slot and the chest hold the same item they merge into one stack; anything over 64 goes to the
+rest of the chest or your inventory (never lost).
 
 ### Config
 
-`config/itemshadows.json` (se crea solo; el menú y los comandos lo editan):
+`config/ris.json` (created automatically; the menu and commands edit it):
 
 ```json
 { "whitelist": ["minecraft:firework_rocket"] }
 ```
 
-## La estación en el mundo
+## How it works
+
+A link has three states:
+
+- **ACTIVE**: you're online and the chest's chunk is loaded. Your slot and the chest are the same object.
+- **SUSPENDED**: one of the two is missing. Each side has its own object; the chest keeps a
+  *shadow* copy and the mod records how many items are shadow (`snapshot`) in
+  `data/ris/links.dat`.
+- **DISABLED**: no link, but the chest is remembered.
+
+When both sides are back it **relinks**: your slot wins, the chest's shadow is discarded, and only
+items that really entered the chest meanwhile are added: `extra = chest − min(chest, snapshot)`.
+The worst case after a crash loses items; it never duplicates them.
+
+There's no data component on the stack: it would stop hoppers from merging into it.
+
+## Credits
+
+Inspired by the *item shadowing* technique known from Carpet and AntiShadowPatch. RememberItemShadowing
+uses no code from either: it's an independent, narrower implementation that doesn't duplicate items.
+
+Formerly called **Rocket Link** and **ItemShadows**: `/rocketlink` and `/itemshadows` still work, and old configs and saved links are
+migrated automatically.
+
+## Building and tests
+
+Needs JDK 25.
 
 ```
-Y+2  COFRE DE PROVISIÓN   ← cohetes
-Y+1  TOLVA ↓              ← apuntando al cofre de abajo
-Y    COFRE ESPEJO         ← slot 1 linkeado; slots 2–27 con relleno (para que la tolva solo use el 1)
-```
-
-El chunk del cofre espejo tiene que estar cargado para que el link esté ACTIVO (cargador de chunks).
-
-## Cómo funciona
-
-Un link tiene tres estados:
-
-- **ACTIVO**: estás online y el chunk del cofre está cargado. Tu slot y el cofre son el mismo objeto.
-- **SUSPENDIDO**: falta una de las dos cosas. Cada lado tiene su propio objeto. El cofre se
-  queda con una *sombra* (copia) de lo que tenías, y el mod anota cuántos ítems son sombra
-  (`snapshot`) en `data/itemshadows/links.dat` del mundo.
-- **DESACTIVADO**: no hay link, pero el cofre queda recordado para activarlo de nuevo.
-
-Al volver a estar las dos cosas, se **re-vincula**: el slot del jugador manda, la sombra del cofre se
-descarta, y solo se suman los ítems *reales* que hayan entrado al cofre mientras tanto
-(`cantidad del cofre − snapshot`). Así nunca se duplica, aunque el juego guarde la mano y el
-cofre por separado.
-
-Detalles que sostienen eso:
-
-- Mientras el link está activo, el chunk del cofre se marca "sin guardar" en cada tick. Así,
-  cuando el juego guarda o descarga ese chunk, escribe la cantidad del momento, que es la misma
-  que se anota como `snapshot`.
-- Al desconectarte (o al cerrar el mundo), el cofre recibe una copia independiente para que la
-  tolva no siga tocando tu stack.
-
-### Casos borde (decisiones)
-
-| Caso | Qué pasa |
-|---|---|
-| El stack llega a 0 | **El link sobrevive.** Cuando la tolva vuelve a meter ítems en el slot vacío del cofre, tu slot adopta ese stack nuevo |
-| Entran ítems a tu slot vacío (los juntás del piso, shift+clic) | El cofre los adopta y el link sigue |
-| Chunk del cofre descargado | Link SUSPENDIDO. Seguís usando lo que tenés; al volver se re-vincula sin dupe |
-| Guardar y salir / recargar | Se re-vincula solo al entrar (cuando el chunk del cofre carga) |
-| Desactivar (menú o `/itemshadows off`) | Los ítems quedan con vos; el slot del cofre queda vacío |
-| Activar estando lejos | Queda SUSPENDIDO y se conecta al cargar el cofre; lo que tenga el cofre se suma a tu slot |
-| Morir | Los links activos **devuelven sus ítems al cofre** (no caen al piso). Los suspendidos se caen con el inventario. Todos quedan DESACTIVADOS |
-| Romper el cofre | Antes de que el cofre suelte su contenido, los ítems linkeados quedan con vos. El link se borra |
-| Clic en tu slot linkeado en el inventario, o tecla numérica / F que lo intercambia | Se desactiva; los ítems quedan con vos y el slot del cofre queda vacío |
-| Clic en el slot linkeado del cofre | Se desactiva; los ítems quedan en el cofre y tu slot queda vacío |
-| Tecla F fuera del inventario, clic del medio que cambia la barra | Se desactiva; los ítems quedan con vos |
-| Tirar con Q | Lo que tirás sale del stack compartido (el cofre también baja); el link sigue |
-| Inventario de creativo | Cualquier cambio desde el inventario de creativo desactiva tus links y vacía sus slots del cofre (el cliente manda copias de los stacks; así no se duplica) |
-| Alguien reemplaza el slot del cofre (comando, otro mod) | Se desactiva; cada lado conserva su propio stack |
-| Al re-vincular, el cofre tiene otro ítem en el slot 1 | Se desactiva; no se toca ese ítem |
-| Sacás un ítem de la lista de permitidos | Los links con ese ítem se desactivan al re-vincular, sin duplicar |
-
-### Desvío del brief: sin data component en el stack
-
-El brief pedía guardar un `link_id` como data component en el stack. **No lo hice** porque
-cualquier componente extra hace que el stack deje de ser "igual" a los cohetes normales:
-la tolva no podría hacer `grow()` sobre él (vanilla solo junta stacks con los mismos
-componentes) y el link dejaría de recibir cohetes. Además, si un día sacás el mod, los
-cohetes quedarían con un componente desconocido.
-
-La persistencia vive entera en `SavedData` (jugador + slot del jugador ↔ dimensión + pos +
-slot del cofre + snapshot + activado). Los mundos de la v1.0 cargan igual: un link viejo se
-toma como de la mano secundaria.
-
-## Compilar
-
-Necesita JDK 25 (`winget install EclipseAdoptium.Temurin.25.JDK`).
-
-```powershell
-$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot"
 ./gradlew build
-```
-
-## Pruebas automáticas
-
-```powershell
 ./gradlew runClientGameTest
 ```
 
-Abre el juego real, crea un mundo de prueba en `build/run/clientGameTest` (no toca tus
-saves) y recorre 16 pasos: linkear, tolva → mano, consumo, migración desde un save de
-Rocket Link + guardar/recargar, descarga de
-chunk, recargar estando lejos, stack en 0 y relleno, clic en la mano, romper el cofre, morir,
-activar desde lejos, dos links a la vez, un cofre por link, ítems que entran al slot vacío,
-tecla numérica, y el menú (con capturas en `build/run/clientGameTest/screenshots`).
-Para probarlo junto a tus mods (por ejemplo Lithium, que optimiza las tolvas):
+`runClientGameTest` starts the real game and runs 16 singleplayer steps (link, hopper → hand,
+consumption, save/reload, chunk unload, relink from far away, breaking the chest, dying,
+two links, number-key swaps, the menu…) plus 4 on a dedicated server (network sync, operator-only
+list). After every step it checks that your slot and the chest are the same object and that the
+**total count of each item in the world** is what it should be. The test server accepts the
+Minecraft EULA (`eula = true` in `build.gradle`).
 
-```powershell
-./gradlew runClientGameTest -Pfabric_api_version=0.166.0+26.3 "-PextraRuntimeMods=<path/to/lithium.jar>"
-```
+## License
 
-Después de cada paso verifica que tu slot y el cofre sean el mismo objeto y que el **total
-de cada ítem en el mundo** sea el esperado (sin dupe y sin pérdida).
-
-## Plan de pruebas manual (`./gradlew runClient`)
-
-Mundo nuevo en creativo, trucos activados. Antes de cada prueba, `/gamemode survival`
-(en creativo los cohetes no se gastan). Usá `/itemshadows status` para ver el estado.
-
-1. **Armar**: cofre arriba, tolva apuntando abajo, cofre espejo abajo. Llená los slots 2–27
-   del espejo con palitos. Poné 10 cohetes en la mano secundaria.
-2. **Linkear**: mirá el espejo y `/itemshadows`. Esperado: mensaje "Linkeado…", el slot 1 del
-   espejo muestra 10 cohetes.
-3. **Tolva**: poné 30 cohetes en el cofre de arriba. Esperado: en unos 12 s la mano llega a 40.
-4. **Uso**: con élitros, usá 5 cohetes volando. Esperado: el espejo baja a 35.
-5. **Guardar y salir**: salí al menú y volvé a entrar. Esperado: mano 35, espejo 35, status ACTIVO.
-6. **Alejarse**: volá a más de 1000 bloques. Esperado: status SUSPENDIDO. Gastá 5 (mano 30).
-7. **Volver**: volvé a la base. Esperado: status ACTIVO, mano 30, espejo 30 (no 35).
-8. **Salir estando lejos**: repetí 6, salí y entrá lejos, y volvé. Esperado: igual que 7.
-9. **Stack en 0**: gastá todo. Status sigue ACTIVO. Cargá el cofre de arriba: la mano se vuelve a llenar.
-10. **Clic en la mano**: abrí el inventario y agarrá los cohetes de la mano con el mouse.
-    Esperado: mensaje de link cortado, el espejo queda vacío, no se duplica nada.
-11. **Romper el cofre**: re-linkeá y rompé el espejo. Esperado: link cortado, los cohetes
-    siguen en tu mano, los palitos caen al piso pero ningún cohete.
-12. **Morir**: re-linkeá con otro cofre y `/kill`. Esperado: los cohetes aparecen en el espejo,
-    no en el piso.
-13. **Creativo**: re-linkeá, `/gamemode creative`, abrí el inventario y mové cualquier ítem.
-    Esperado: link cortado, el slot del espejo queda vacío, el total no aumenta.
-14. **Tecla F**: re-linkeá y apretá F. Esperado: link cortado, los cohetes quedan en tu mano
-    principal y el espejo queda vacío.
-15. **Cofre doble**: repetí 2–4 con un cofre doble (se linkea el slot 1 de la mitad que miraste).
-16. **Menú**: apretá K. Mirá un segundo cofre espejo, abrí el menú y linkeá la barra 9 con
-    bloques (agregalos antes en *Ítems permitidos*). Esperado: las dos filas en ACTIVO y las
-    cantidades subiendo mientras las tolvas trabajan.
-17. **Barra rápida**: con la barra 9 linkeada, colocá bloques (el espejo baja), vaciala y
-    juntá bloques del piso (el link sigue), tirá uno con Q (el espejo también baja), y apretá 9 sobre otro slot del inventario
-    (se desactiva sin duplicar).
-18. **Activar desde lejos**: desactivá un link, alejate más de 1000 bloques, activalo desde
-    el menú (queda SUSPENDIDO) y volvé (pasa a ACTIVO).
-
-## Limitaciones conocidas
-
-- Un link por slot del jugador y un cofre por link; siempre el slot 1 del cofre.
-- Solo la mano secundaria y la barra rápida (no el resto del inventario ni la armadura).
-- Solo cofres (normales, trampa, dobles) y barriles.
-- Pensado para un jugador (singleplayer). En LAN funciona, pero no se probó.
-- Si el juego crashea entre dos autoguardados, vuelve al último guardado como en vanilla; el
-  re-vínculo usa `max(0, cofre − snapshot)`, así que en el peor caso se pierden ítems, nunca se duplican.
+MIT

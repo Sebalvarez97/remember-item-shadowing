@@ -4,18 +4,15 @@ plugins {
 }
 
 repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
+	// Mod Menu (opcional en runtime; solo se compila contra su API)
+	maven { url = "https://maven.terraformersmc.com/releases/" }
 }
 
 loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"itemshadows" {
+		"rememberitemshadowing" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -27,10 +24,10 @@ loom {
 fabricApi {
 	configureTests {
 		createSourceSet = true
-		modId = "itemshadows-test"
+		modId = "rememberitemshadowing-test"
 		enableGameTests = false
 		enableClientGameTests = true
-		eula = false
+		eula = true // Sebastián aceptó el EULA de Minecraft para el servidor de prueba (https://aka.ms/MinecraftEULA)
 	}
 }
 
@@ -42,8 +39,8 @@ dependencies {
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// Mod Menu (solo para compilar el botón "Configurar"; MIT). Copia del jar de .minecraft/mods.
-	clientCompileOnly files("libs/modmenu-21.0.0.jar")
+	// Mod Menu: solo para compilar el botón "Configurar" (no se incluye en el jar).
+	clientCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 
 	// Para probar junto a otros mods (ej. Lithium): -PextraRuntimeMods="ruta1.jar;ruta2.jar"
 	if (project.hasProperty("extraRuntimeMods")) {

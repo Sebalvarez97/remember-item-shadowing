@@ -1,18 +1,19 @@
 {
 	"schemaVersion": 1,
-	"id": "itemshadows",
+	"id": "rememberitemshadowing",
 	"version": "${version}",
-	"name": "ItemShadows",
-	"description": "Linkea slots de tu inventario (mano secundaria o barra rápida) con cofres de la base: lo que la tolva mete en el cofre aparece en tu slot.",
+	"name": "RememberItemShadowing",
+	"description": "Item shadowing, remembered and made safe. Link an offhand or hotbar slot to a chest: both hold the very same item stack, so whatever a hopper puts in the chest shows up in your slot, from anywhere, as long as the chest's chunk is loaded. No items are created.",
 	"authors": ["Sebastián"],
-	"license": "CC0-1.0",
+	"license": "MIT",
+	"icon": "assets/rememberitemshadowing/icon.png",
 	"environment": "*",
 	"entrypoints": {
-		"main": ["itemshadows.ItemShadows"],
-		"client": ["itemshadows.client.ItemShadowsClient"],
-		"modmenu": ["itemshadows.client.ModMenuIntegration"]
+		"main": ["rememberitemshadowing.RememberItemShadowing"],
+		"client": ["rememberitemshadowing.client.RisClient"],
+		"modmenu": ["rememberitemshadowing.client.ModMenuIntegration"]
 	},
-	"mixins": ["itemshadows.mixins.json"],
+	"mixins": ["rememberitemshadowing.mixins.json"],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.3",
@@ -23,6 +24,7 @@
 		"modmenu": "*"
 	},
 	"breaks": {
-		"rocketlink": "*"
+		"rocketlink": "*",
+		"itemshadows": "*"
 	}
 }

@@ -1,13 +1,13 @@
 {
 	"schemaVersion": 1,
-	"id": "itemshadows-test",
+	"id": "rememberitemshadowing-test",
 	"version": "1.0.0",
-	"name": "ItemShadows (tests)",
+	"name": "RememberItemShadowing (tests)",
 	"environment": "client",
 	"entrypoints": {
-		"fabric-client-gametest": ["itemshadows.test.ItemShadowsClientTest"]
+		"fabric-client-gametest": ["rememberitemshadowing.test.RisClientTest", "rememberitemshadowing.test.RisServerTest"]
 	},
 	"depends": {
-		"itemshadows": "*"
+		"rememberitemshadowing": "*"
 	}
 }
