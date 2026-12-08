@@ -33,7 +33,7 @@ chunk is loaded.
 
 `/ris` is short for `/rememberitemshadowing`.
 
-`/ris link | on | off | unlink | status | items` (see the source repository for details).
+`/ris link | on | off | unlink | status | items` (see the [source repository](https://github.com/Sebalvarez97/remember-item-shadowing) for details).
 `/ris items add|addhand|remove` and `/ris reload` are operator-only.
 
 ## Notes

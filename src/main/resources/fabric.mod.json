@@ -5,6 +5,11 @@
 	"name": "RememberItemShadowing",
 	"description": "Item shadowing, remembered and made safe. Link an offhand or hotbar slot to a chest: both hold the very same item stack, so whatever a hopper puts in the chest shows up in your slot, from anywhere, as long as the chest's chunk is loaded. No items are created.",
 	"authors": ["Sebastián"],
+	"contact": {
+		"homepage": "https://github.com/Sebalvarez97/remember-item-shadowing",
+		"sources": "https://github.com/Sebalvarez97/remember-item-shadowing",
+		"issues": "https://github.com/Sebalvarez97/remember-item-shadowing/issues"
+	},
 	"license": "MIT",
 	"icon": "assets/rememberitemshadowing/icon.png",
 	"environment": "*",

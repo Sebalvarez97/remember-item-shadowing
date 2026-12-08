@@ -2,12 +2,10 @@
 
 Todo lo de esta carpeta está listo para copiar. La cuenta y la subida las hacés vos.
 
-## 1. Código en GitHub (recomendado antes de Modrinth)
+## 1. Código en GitHub
 
-1. Creá un repositorio público vacío en GitHub, por ejemplo `remember-item-shadowing`.
-2. Pedime que lo suba: agrego el remote y hago push de las ramas `master` y `varios-links`.
-3. Cuando tengas la URL, agregamos `"contact": { "sources": "...", "issues": "..." }` en
-   `fabric.mod.json` y la ponemos en Modrinth.
+Listo: https://github.com/Sebalvarez97/remember-item-shadowing (rama `master`, tag `v1.0`).
+El mod ya tiene los links al repo y a los issues en `fabric.mod.json`.
 
 ## 2. Crear el proyecto en Modrinth
 
@@ -30,7 +28,8 @@ Después, en el proyecto:
 - **Categories**: Utility, Transportation (o Storage), Technology.
 - **Environment**: Client *optional*, Server *required*.
 - **License**: MIT.
-- **Source code**: la URL de GitHub (paso 1).
+- **Source code**: https://github.com/Sebalvarez97/remember-item-shadowing
+- **Issues**: https://github.com/Sebalvarez97/remember-item-shadowing/issues
 
 ## 3. Subir la versión
 
